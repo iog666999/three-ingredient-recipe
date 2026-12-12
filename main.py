@@ -48,6 +48,17 @@ def main() -> None:
     if "\n" in written or "\r" in written:
         print("error: entry is not a single line", file=sys.stderr)
         raise SystemExit(1)
+    # Byte-for-byte readback: a partial or re-encoded write must not pass
+    # just because its character count happens to fit the gate.
+    with open(path, "rb") as fh:
+        raw = fh.read()
+    if raw != LINE.encode("utf-8"):
+        print("error: written bytes differ from the entry line", file=sys.stderr)
+        raise SystemExit(1)
+    # One clean line also means no stray padding and no tab characters.
+    if written != written.strip() or "\t" in written:
+        print("error: entry has stray padding or a tab", file=sys.stderr)
+        raise SystemExit(1)
     print(f"{path} ({len(written.encode('utf-8'))} bytes, {len(written)} characters)")
 
 
